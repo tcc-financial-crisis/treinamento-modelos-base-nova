@@ -1,0 +1,97 @@
+{
+  "dataset": "raw/dataset_v2.csv",
+  "dataset_versao": "v2 (alvo de onset)",
+  "sha256": "ac0ade6df0ec452900f5fe1ae5f2d77307f2d85e16be514160323c975bd6791a",
+  "periodo": {
+    "inicio": "1990-02",
+    "fim": "2025-09"
+  },
+  "linhas": 299,
+  "alvo": "target_12m",
+  "horizonte": 12,
+  "positivos": {
+    "3": 21,
+    "6": 41,
+    "12": 74
+  },
+  "split": {
+    "ajuste": {
+      "meses": 143,
+      "periodo": "1990-02 a 2006-11"
+    },
+    "validacao": {
+      "meses": 42,
+      "periodo": "2009-11 a 2015-09"
+    },
+    "treino_refit": {
+      "meses": 197,
+      "periodo": "1990-02 a 2015-09"
+    },
+    "teste": {
+      "meses": 90,
+      "periodo": "2016-10 a 2025-09",
+      "positivos": 24
+    },
+    "purge_meses": 12,
+    "regra_validacao": "ultimos 20% do treino, expandidos para tras ate >=5 positivos",
+    "validacao_expandida": true,
+    "positivos_validacao": 5
+  },
+  "modelo_escolhido": "dt_sem_pca",
+  "criterio_selecao": "maior average_precision na validacao entre os 8 modelos treinados; desempate por menor Brier; baselines sao referencia",
+  "pca_usado_pelo_modelo_final": false,
+  "limiar_custo": {
+    "custo_fn": 5,
+    "custo_fp": 1
+  },
+  "random_state": 42,
+  "best_params": {
+    "dt_sem_pca": {
+      "class_weight": null,
+      "max_depth": 3,
+      "min_samples_leaf": 1
+    },
+    "dt_pca": {
+      "class_weight": "balanced",
+      "max_depth": 3,
+      "min_samples_leaf": 3
+    },
+    "knn_sem_pca": {
+      "n_neighbors": 9,
+      "weights": "distance"
+    },
+    "knn_pca": {
+      "n_neighbors": 5,
+      "weights": "distance"
+    },
+    "rf_sem_pca": {
+      "class_weight": null,
+      "max_depth": 3,
+      "min_samples_leaf": 3,
+      "n_estimators": 200
+    },
+    "rf_pca": {
+      "class_weight": null,
+      "max_depth": 3,
+      "min_samples_leaf": 3,
+      "n_estimators": 200
+    },
+    "voting_sem_pca": {
+      "weights": [
+        1,
+        1,
+        2,
+        1
+      ]
+    },
+    "voting_pca": {
+      "weights": [
+        1,
+        1,
+        2,
+        1
+      ]
+    }
+  },
+  "gerado_em": "2026-11-18T02:21:44.118983+00:00"
+}
