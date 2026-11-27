@@ -1,0 +1,16 @@
+modelo,feature,importancia_media,importancia_dp
+dt_sem_pca,volatility_index,0.09832702020202018,0.050104534994279665
+dt_sem_pca,industrial_production,0.0004103535353535322,0.0018748157693844014
+dt_sem_pca,credit_spread_diff,0.0,0.0
+dt_sem_pca,price_index,0.0,0.0
+dt_sem_pca,industrial_production_yoy,0.0,0.0
+dt_sem_pca,inflation_mom,0.0,0.0
+dt_sem_pca,industrial_production_mom,0.0,0.0
+dt_sem_pca,volatility_index_mom,0.0,0.0
+dt_sem_pca,inflation_yoy,0.0,0.0
+dt_sem_pca,real_interest,0.0,0.0
+dt_sem_pca,real_interest_diff,0.0,0.0
+dt_sem_pca,yield_curve_slope_diff,0.0,0.0
+dt_sem_pca,yield_curve_slope,0.0,0.0
+dt_sem_pca,credit_gap,-0.0022306397306397813,0.018827519844411455
+dt_sem_pca,credit_spread,-0.09769570707070709,0.029148709025368993

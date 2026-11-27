@@ -1,0 +1,50 @@
+episodio,onset,meses_na_janela,meses_com_rotulo_1,modelo,meses_sinalizados,recall_janela_12m,score_medio
+US Recession and S&L Crisis,1990-07,0,0,persistencia,0,,
+US Recession and S&L Crisis,1990-07,0,0,logreg,0,,
+US Recession and S&L Crisis,1990-07,0,0,vix,0,,
+US Recession and S&L Crisis,1990-07,0,0,dt,0,,
+US Recession and S&L Crisis,1990-07,0,0,knn,0,,
+US Recession and S&L Crisis,1990-07,0,0,rf,0,,
+US Recession and S&L Crisis,1990-07,0,0,voting,0,,
+Asian Financial Crisis and LTCM Contagion,1997-07,0,0,persistencia,0,,
+Asian Financial Crisis and LTCM Contagion,1997-07,0,0,logreg,0,,
+Asian Financial Crisis and LTCM Contagion,1997-07,0,0,vix,0,,
+Asian Financial Crisis and LTCM Contagion,1997-07,0,0,dt,0,,
+Asian Financial Crisis and LTCM Contagion,1997-07,0,0,knn,0,,
+Asian Financial Crisis and LTCM Contagion,1997-07,0,0,rf,0,,
+Asian Financial Crisis and LTCM Contagion,1997-07,0,0,voting,0,,
+Dotcom Bust and Corporate Credit Crisis,2000-03,0,0,persistencia,0,,
+Dotcom Bust and Corporate Credit Crisis,2000-03,0,0,logreg,0,,
+Dotcom Bust and Corporate Credit Crisis,2000-03,0,0,vix,0,,
+Dotcom Bust and Corporate Credit Crisis,2000-03,0,0,dt,0,,
+Dotcom Bust and Corporate Credit Crisis,2000-03,0,0,knn,0,,
+Dotcom Bust and Corporate Credit Crisis,2000-03,0,0,rf,0,,
+Dotcom Bust and Corporate Credit Crisis,2000-03,0,0,voting,0,,
+Global Financial Crisis,2007-08,12,12,persistencia,11,0.9166666666666666,0.9166666666666666
+Global Financial Crisis,2007-08,12,12,logreg,2,0.16666666666666666,0.3111605172196656
+Global Financial Crisis,2007-08,12,12,vix,1,0.08333333333333333,0.1999067778338277
+Global Financial Crisis,2007-08,12,12,dt,0,0.0,0.05225534434203788
+Global Financial Crisis,2007-08,12,12,knn,0,0.0,0.06740414290446181
+Global Financial Crisis,2007-08,12,12,rf,0,0.0,0.1968460879516114
+Global Financial Crisis,2007-08,12,12,voting,0,0.0,0.09686009263418517
+European Sovereign Debt Crisis,2010-04,9,9,persistencia,9,1.0,1.0
+European Sovereign Debt Crisis,2010-04,9,9,logreg,0,0.0,0.0018057566833197614
+European Sovereign Debt Crisis,2010-04,9,9,vix,9,1.0,0.8852783403262472
+European Sovereign Debt Crisis,2010-04,9,9,dt,0,0.0,0.0
+European Sovereign Debt Crisis,2010-04,9,9,knn,0,0.0,0.0
+European Sovereign Debt Crisis,2010-04,9,9,rf,0,0.0,0.1392244955868343
+European Sovereign Debt Crisis,2010-04,9,9,voting,0,0.0,0.061527351642189095
+COVID Recession,2020-02,12,12,persistencia,11,0.9166666666666666,0.9166666666666666
+COVID Recession,2020-02,12,12,logreg,1,0.08333333333333333,0.19104243941608767
+COVID Recession,2020-02,12,12,vix,6,0.5,0.467362770566828
+COVID Recession,2020-02,12,12,dt,0,0.0,0.04306890199766067
+COVID Recession,2020-02,12,12,knn,0,0.0,0.010416996948498148
+COVID Recession,2020-02,12,12,rf,0,0.0,0.13689177550423093
+COVID Recession,2020-02,12,12,voting,0,0.0,0.09819035840230667
+Inflation Shock and Monetary Tightening Cycle,2022-03,12,12,persistencia,11,0.9166666666666666,0.9166666666666666
+Inflation Shock and Monetary Tightening Cycle,2022-03,12,12,logreg,3,0.25,0.3804456205499392
+Inflation Shock and Monetary Tightening Cycle,2022-03,12,12,vix,12,1.0,0.7884699490041736
+Inflation Shock and Monetary Tightening Cycle,2022-03,12,12,dt,2,0.16666666666666666,0.1253370919492349
+Inflation Shock and Monetary Tightening Cycle,2022-03,12,12,knn,0,0.0,0.13781459982995334
+Inflation Shock and Monetary Tightening Cycle,2022-03,12,12,rf,2,0.16666666666666666,0.4436858502614138
+Inflation Shock and Monetary Tightening Cycle,2022-03,12,12,voting,0,0.0,0.2345457417645943
