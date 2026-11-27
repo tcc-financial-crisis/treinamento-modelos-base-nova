@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+env/
+.ipynb_checkpoints/
+
+# Terraform / build da Lambda (675 MB de providers e contexto)
+infra/.terraform/
+infra/terraform.tfstate*
+infra/terraform.tfvars
+infra/build/
+*.zip

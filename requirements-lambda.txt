@@ -1,0 +1,10 @@
+# Dependências da Lambda de treino (imagem de container).
+# boto3 NÃO vem no runtime de imagens — precisa estar aqui.
+numpy==2.5.3
+pandas==3.0.5
+scipy==1.18.1
+scikit-learn==1.9.1
+joblib==1.6.0
+threadpoolctl==3.6.0
+matplotlib==3.11.2
+boto3
