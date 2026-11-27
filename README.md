@@ -1,17 +1,36 @@
-# Treinamento ML - Previsão de Crises Financeiras
+# Treinamento ML — onset de crises financeiras
 
-Projeto de treinamento de modelos de classificação binária para prever crises financeiras com horizonte de 12 meses (`target_12m`), usando indicadores macroeconômicos e suas variáveis derivadas.
+Treino e avaliação de classificadores binários para prever **se uma crise começa nos
+próximos h meses** (`h = 3, 6, 12`), a partir de 14 indicadores macro-financeiros
+(6 séries + variações diff/mom/yoy).
 
-O script `treinamento.py` encapsula o fluxo do notebook `treinamento_todas_features.ipynb`.
+O alvo é de **onset**: meses dentro de crise são removidos do conjunto de
+modelagem, e as últimas `h` linhas também (não têm rótulo observável). A regra
+completa está em `MODEL_CARD.md` e é gerada pelo ETL (`etl/app/targets.py`).
 
-## Objetivo
+## Arquivos
 
-Classificar cada mês como **Normal** (0) ou **Crise** (1) com base em indicadores como spread de crédito, produção industrial, inflação, juros reais, VIX e inclinação da curva de juros — incluindo variações temporais (diff, mom, yoy).
+| Arquivo | Papel |
+|---|---|
+| `treinamento.py` | split 70/30 com purge, ajuste/validação, grids, teste único, artefatos |
+| `avaliacao.py` | métricas, limiar por custo, bootstrap em blocos, calibração, curvas, PNGs |
+| `baselines.py` | dummy, persistência, VIX, regressão logística |
+| `validacao_walk_forward.py` | walk-forward mensal, recall por episódio, curva de purge, horizontes |
+| `MODEL_CARD.md` | protocolo, critério de escolha, resultados e limitações |
+| `raw/dataset_v2.csv` | dataset de modelagem (cópia de `etl/build/data/processed/dataset_v2.csv`) |
+| `model_training.ipynb`, `model_training_grid_search.ipynb` | notebooks antigos (exploração; **não** são fonte de números) |
+| `output/run_<YYYY-MM-DD>/` | artefatos de uma rodada |
 
-## Features utilizadas (14)
+## Dataset
+
+`raw/dataset_v2.csv` — 299 linhas, 1990-02 a 2025-09, colunas `date`, 14 features,
+`target_3m`, `target_6m`, `target_12m`. Positivos: 21 / 41 / 74 (7,0% / 13,7% / 24,7%).
+
+O arquivo é copiado da saída do ETL e nunca editado à mão. O hash da rodada fica em
+`output/run_<id>/dataset.json`.
 
 | Grupo | Variáveis |
-|-------|-----------|
+|---|---|
 | Crédito | `credit_spread`, `credit_spread_diff` |
 | Produção | `industrial_production`, `industrial_production_mom`, `industrial_production_yoy` |
 | Inflação | `price_index`, `inflation_mom`, `inflation_yoy` |
@@ -19,95 +38,114 @@ Classificar cada mês como **Normal** (0) ou **Crise** (1) com base em indicador
 | Volatilidade | `volatility_index`, `volatility_index_mom` |
 | Curva de juros | `yield_curve_slope`, `yield_curve_slope_diff` |
 
-## Modelos treinados
-
-Para cada algoritmo, são treinadas duas variantes: **sem PCA** (features originais) e **com PCA** (3 componentes):
-
-- Decision Tree (`GridSearchCV` + `ccp_alpha`)
-- KNN (pipeline com `StandardScaler`)
-- Voting Ensemble (KNN + Tree + Random Forest + Logistic Regression)
-- Random Forest (`GridSearchCV`)
-
-## Fluxo de preprocessamento
-
-Diferente da versão anterior com 6 features, o pipeline segue a metodologia correta do notebook:
-
-1. Split temporal 70/30 **sem shuffle**
-2. `StandardScaler` ajustado **apenas no treino**
-3. `PCA` (3 componentes) ajustado **apenas no treino escalonado**
-4. Transformação do conjunto de teste com os objetos já ajustados
-
-Isso evita vazamento de informação do teste para o treino.
-
-## Estrutura do repositório
-
-```
-treinamento-modelos-base-nova/
-├── raw/
-│   └── dataset_merged_binary.csv   # Dataset de entrada
-├── treinamento.py                  # Script principal
-├── treinamento_todas_features.ipynb
-├── treinamento.ipynb               # Versão original (6 features)
-├── requirements.txt
-└── output/                         # Artefatos gerados (gitignored)
-    └── YYYY-MM-DD/
-```
-
 ## Como rodar
 
+Com o ETL já publicado no S3 (nada de copiar CSV à mão):
+
 ```bash
-pip install -r requirements.txt
+source env/bin/activate
+export AWS_PROFILE=faculdade           # credenciais do Learner Lab
+export DATA_BUCKET=crisis-tcc-data-<conta>
 
-# Treino local (sem S3)
-python treinamento.py --no-upload
-
-# Treino completo + upload S3
-python treinamento.py
-
-# Apenas upload de uma execução já gerada
-python treinamento.py --upload-only --run-id YYYY-MM-DD
+python treinamento.py \
+  --dataset s3://$DATA_BUCKET/processed/dataset_v2.csv \
+  --horizon 12 --upload
 ```
 
-### Argumentos CLI
+`--upload` grava a rodada em `s3://$DATA_BUCKET/artifacts/<run_id>/` e atualiza
+`artifacts/latest.json`. Lendo do S3, o script confere o `sha256` do CSV com o
+`processed/latest.json` do ETL e aborta se não bater.
 
-| Argumento | Descrição | Padrão |
-|-----------|-----------|--------|
-| `--dataset` | Caminho do CSV | `./raw/dataset_merged_binary.csv` |
-| `--output-dir` | Diretório de saída | `./output` |
-| `--bucket` | Bucket S3 de destino | `client-789763302807-us-east-1-an` |
-| `--s3-prefix` | Prefixo no bucket | `models` |
-| `--no-upload` | Desabilita upload S3 | — |
-| `--upload-only` | Envia artefatos existentes | — |
-| `--run-id` | ID da execução (data BR) | data atual |
-| `--no-plots` | Não gera gráficos PNG | — |
-| `--no-pickle-script` | Não gera pickle do script | — |
+Offline, a partir de uma cópia local, o fluxo antigo continua igual:
 
-## Artefatos gerados
-
-Cada execução cria `output/YYYY-MM-DD/` com:
-
-- **Pré-processamento**: `scaler.joblib`, `pca.joblib`
-- **Modelos**: `decision_tree_*.joblib`, `knn_*.joblib`, `voting_*.joblib`, `random_forest_*.joblib`
-- **Métricas**: `resultados.csv`, `resultados.json`, `metadata.json`
-- **Previsões**: `predicoes.csv` (treino + teste), `predicoes_teste.csv` (somente teste), `predicoes.json`
-- **Visualizações**: matrizes de confusão, comparação de modelos, importância de features
-- **Deploy**: `treinamento_script.pkl` (código-fonte serializado)
-
-## Upload S3
-
-Os artefatos são enviados para:
-
-```
-s3://client-789763302807-us-east-1-an/models/YYYY-MM-DD/
+```bash
+cp ../etl/build/data/processed/dataset_v2.csv raw/
+python treinamento.py --dataset raw/dataset_v2.csv --horizon 12
+python validacao_walk_forward.py
 ```
 
-Requer credenciais AWS configuradas (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` ou `aws configure`).
+### Na AWS (Lambda de treino)
 
-Variáveis de ambiente opcionais:
+A Lambda `crisis-tcc-treino` roda a mesma `run()` a partir do dataset no S3. É
+imagem de container porque scikit-learn + scipy passam do limite de 250 MB do
+pacote zip.
 
-- `CLIENT_BUCKET` — sobrescreve o bucket padrão
-- `MODELS_PREFIX` — sobrescreve o prefixo S3
+```bash
+cd infra
+./build.sh                                       # docker build + push; imprime a URI
+terraform init
+terraform apply -var="image_uri=<URI impressa pelo build.sh>"
+```
+
+Quem dispara no dia a dia é a Lambda do ETL (invocação assíncrona depois de
+gravar um mês novo). Para rodar à mão:
+
+```bash
+aws lambda invoke --function-name crisis-tcc-treino \
+  --payload '{"run_id":"demo"}' /tmp/treino.json && cat /tmp/treino.json
+```
+
+
+Ambos escrevem em `output/run_<YYYY-MM-DD>/`. A rodada oficial é a que estiver no
+`MODEL_CARD.md`. `validacao_walk_forward.py` reaproveita os hiperparâmetros de
+`output/run_<id>/dataset.json` quando eles existem.
+
+Outros horizontes:
+
+```bash
+python treinamento.py --dataset raw/dataset_v2.csv --horizon 3
+python treinamento.py --dataset raw/dataset_v2.csv --horizon 6
+```
+
+### Argumentos
+
+| Script | Argumento | Descrição | Padrão |
+|---|---|---|---|
+| ambos | `--dataset` | CSV de entrada | `./raw/dataset_v2.csv` |
+| ambos | `--output-dir` | diretório base | `./output` |
+| ambos | `--run-id` | nome da pasta da rodada | data atual (BR) |
+| `treinamento.py` | `--horizon` | 3, 6 ou 12 | 12 |
+| `treinamento.py` | `--no-plots` | não gera PNGs | — |
+| `treinamento.py` | `--upload` | publica a rodada em `s3://$DATA_BUCKET/artifacts/<run_id>/` | — |
+| `treinamento.py` | `--no-upload` | aceito por compatibilidade; o padrão é não publicar | — |
+| `validacao_walk_forward.py` | `--min-train` | meses mínimos de treino | 100 |
+
+`--dataset` aceita caminho local ou `s3://bucket/chave`. Lendo do S3, o script confere o
+`sha256` do CSV com o `processed/latest.json` publicado pelo ETL e aborta se não bater
+(dataset desatualizado ou consolidado fora de sincronia com as partições).
+
+## Protocolo em uma linha
+
+Split 70/30 com purge de `h` meses → ajuste (80%) e validação (20%) com purge de
+`h` → `GridSearchCV(TimeSeriesSplit(5, gap=h))` no ajuste → modelo, limiar por
+custo e calibrador escolhidos na validação → teste avaliado uma vez →
+walk-forward mensal como avaliação principal. Nada é escolhido no teste.
+
+## Artefatos de uma rodada
+
+```
+output/run_<id>/
+  dataset.json          # versão, sha256, período, contagens, split, critério, best_params
+  resultados.csv/.json  # uma linha por modelo × PCA × métrica (com IC bootstrap)
+  calibracao.csv        # bins: previsto médio × observado
+  curvas/roc.csv        # fpr/tpr/threshold por modelo
+  curvas/pr.csv         # precision/recall/threshold por modelo
+  curvas/*.png          # ROC e PR por modelo
+  cm/<modelo>.png       # matriz de confusão no limiar aplicado
+  importancia.csv       # permutation importance no teste (média ± dp, 30 repetições)
+  modelo_final.joblib   # modelo escolhido na validação
+  scaler.joblib         # scaler ajustado no treino
+  pca.joblib            # PCA(3) ajustada no treino
+  walk_forward.csv      # mês, y, score e pred por modelo
+  wf_metricas.csv       # métricas por período e modelo
+  wf_episodios.csv      # recall na janela de 12 meses antes de cada onset
+  wf_blocos_anos.csv    # recall por bloco de anos
+  purge_curve.csv       # AUC × meses removidos (0..12)
+  horizontes.csv        # h = 3, 6, 12 com purge = h
+```
 
 ## Dependências
 
-- numpy, pandas, matplotlib, scikit-learn, psutil, boto3, joblib
+`numpy`, `pandas`, `scikit-learn`, `matplotlib`, `joblib` (ver `requirements.txt`;
+`boto3`, `psutil`, `tensorflow`, `seaborn` e `jinja2` restaram de versões anteriores
+e não são usados por estes scripts).
