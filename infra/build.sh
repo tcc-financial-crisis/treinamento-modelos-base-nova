@@ -29,7 +29,15 @@ cp ../treinamento.py ../avaliacao.py ../baselines.py ../lambda_function.py \
    ../requirements-lambda.txt "$ctx"/
 cp ../../crisis-prediction-poc/model.py ../../crisis-prediction-poc/publicacao.py "$ctx"/
 
-docker build -f ../Dockerfile --platform linux/amd64 -t "$imagem" "$ctx"
+# `--provenance=false --sbom=false --output type=docker` é obrigatório: sem isso
+# o buildx publica um índice OCI com atestação (manifest list) e a Lambda recusa
+# a imagem com "image manifest ... media type ... is not supported".
+docker buildx build \
+  --platform linux/amd64 \
+  --provenance=false --sbom=false \
+  --output type=docker \
+  -f ../Dockerfile \
+  -t "$imagem" "$ctx"
 docker push "$imagem"
 
 echo
