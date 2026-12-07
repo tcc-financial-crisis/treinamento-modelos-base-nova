@@ -5,6 +5,6 @@ FROM public.ecr.aws/lambda/python:3.12
 COPY requirements-lambda.txt ${LAMBDA_TASK_ROOT}/
 RUN pip install --no-cache-dir -r ${LAMBDA_TASK_ROOT}/requirements-lambda.txt
 
-COPY treinamento.py avaliacao.py baselines.py lambda_function.py ${LAMBDA_TASK_ROOT}/
+COPY treinamento.py avaliacao.py baselines.py lambda_function.py publicacao.py model.py ${LAMBDA_TASK_ROOT}/
 
 CMD ["lambda_function.lambda_handler"]

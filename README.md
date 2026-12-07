@@ -78,12 +78,18 @@ terraform apply -var="image_uri=<URI impressa pelo build.sh>"
 ```
 
 Quem dispara no dia a dia é a Lambda do ETL (invocação assíncrona depois de
-gravar um mês novo). Para rodar à mão:
+gravar um mês novo). No fim do treino a mesma função publica o payload do
+serving (`backtest/MM_AAAA.json`), então o painel atualiza sem passo manual.
+Para rodar à mão:
 
 ```bash
 aws lambda invoke --function-name crisis-tcc-treino \
   --payload '{"run_id":"demo"}' /tmp/treino.json && cat /tmp/treino.json
 ```
+
+O build da imagem monta o contexto achatado em `infra/build/ctx` e inclui
+`model.py`/`publicacao.py` copiados de `crisis-prediction-poc/`: é de lá que
+vem a avaliação que gera o payload. Mudou esses arquivos, rebuild a imagem.
 
 
 Ambos escrevem em `output/run_<YYYY-MM-DD>/`. A rodada oficial é a que estiver no

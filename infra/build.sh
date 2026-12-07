@@ -8,7 +8,10 @@ cd "$(dirname "$0")"
 regiao="${AWS_DEFAULT_REGION:-us-east-1}"
 conta=$(aws sts get-caller-identity --query Account --output text)
 repo="crisis-tcc-treino"
-imagem="${conta}.dkr.ecr.${regiao}.amazonaws.com/${repo}:latest"
+# Tag imutável: com :latest fixo o Terraform não veria diff e a Lambda ficaria
+# na imagem antiga depois de um rebuild.
+tag=$(date -u +%Y%m%dT%H%M%SZ)
+imagem="${conta}.dkr.ecr.${regiao}.amazonaws.com/${repo}:${tag}"
 
 aws ecr describe-repositories --repository-names "$repo" --region "$regiao" >/dev/null 2>&1 ||
   aws ecr create-repository --repository-name "$repo" --region "$regiao" >/dev/null
@@ -16,7 +19,17 @@ aws ecr describe-repositories --repository-names "$repo" --region "$regiao" >/de
 aws ecr get-login-password --region "$regiao" |
   docker login --username AWS --password-stdin "${conta}.dkr.ecr.${regiao}.amazonaws.com"
 
-docker build --platform linux/amd64 -t "$imagem" ..
+# A imagem precisa do código do treino e do `model.py`/`publicacao.py` do serving:
+# o payload do painel é montado aqui, no fim do treino. O contexto é montado
+# achatado em build/ctx para o Dockerfile ficar com COPYs simples.
+ctx="build/ctx"
+rm -rf "$ctx"
+mkdir -p "$ctx"
+cp ../treinamento.py ../avaliacao.py ../baselines.py ../lambda_function.py \
+   ../requirements-lambda.txt "$ctx"/
+cp ../../crisis-prediction-poc/model.py ../../crisis-prediction-poc/publicacao.py "$ctx"/
+
+docker build -f ../Dockerfile --platform linux/amd64 -t "$imagem" "$ctx"
 docker push "$imagem"
 
 echo

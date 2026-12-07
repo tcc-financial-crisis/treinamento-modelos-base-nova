@@ -1,14 +1,20 @@
-"""Handler da Lambda de treino (imagem de container).
+"""Handler da Lambda de modelo (imagem de container): treina e publica.
 
 Lê o consolidado do ETL no S3 (`processed/dataset_v2.csv`), treina, publica a
-rodada em `artifacts/<run_id>/` e aponta `artifacts/latest.json`. O evento opcional
-`{"run_id": "..."}` só nomeia a rodada.
+rodada em `artifacts/<run_id>/` e, no fim, monta o payload do serving
+(`backtest/MM_AAAA.json`) com os hiperparâmetros dessa rodada. Depois disso o
+painel já serve o mês novo, sem passo manual.
+
+Evento: `{"run_id": "..."}` só nomeia a rodada.
 """
 
 import os
 from pathlib import Path
 
+import boto3
+
 import treinamento
+from publicacao import publicar
 
 
 def lambda_handler(event, context):
@@ -27,4 +33,5 @@ def lambda_handler(event, context):
         upload=True,
         bucket=bucket,
     )
+    resumo["publicacao"] = publicar(boto3.client("s3"), bucket)
     return resumo
